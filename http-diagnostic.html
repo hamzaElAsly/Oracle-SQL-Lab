@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diagnostic SQL · DBA Performance Center</title>
+    <link rel="stylesheet" href="http://127.0.0.1:8021/lab.css">
+    <link rel="stylesheet" href="http://127.0.0.1:8021/dba-theme.css">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+    <div class="shell">
+        <aside class="sidebar" id="site-sidebar">
+            <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+                <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+                <symbol id="icon-tune" viewBox="0 0 24 24"><path d="M3 18h18M5 15l5-5 4 3 5-8"/><circle cx="19" cy="5" r="1"/></symbol>
+                <symbol id="icon-monitor" viewBox="0 0 24 24"><path d="M2 12h4l3-7 5 14 3-7h5"/></symbol>
+                <symbol id="icon-report" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6zM15 2v5h4M9 12h7M9 16h7"/></symbol>
+                <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></symbol>
+                <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 13h7l-1 9 10-12h-7z"/></symbol>
+            </svg><a class="brand" href="http://127.0.0.1:8021"><span
+                    class="brand-mark">◫</span><span>DBA <strong>PERFORMANCE CENTER</strong><small>ORACLE SQL DIAGNOSTICS & OPTIMIZATION MONITOR</small></span></a>
+            <nav id="primary-navigation" aria-label="Navigation principale"><a class=""
+                    href="http://127.0.0.1:8021" aria-label="Performance Overview" title="Performance Overview" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Performance Overview</span></a><span class="nav-label">DIAGNOSTICS & TUNING</span><a
+                    class="active" href="http://127.0.0.1:8021/diagnostic" aria-label="Diagnostic SQL" title="Diagnostic SQL"  aria-current="page" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-search"/></svg>
+                    <span>SQL Diagnostics</span></a><a class=""
+                    href="http://127.0.0.1:8021/benchmark" aria-label="SQL Optimization" title="SQL Optimization" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-tune"/></svg><span>SQL Optimization</span></a><a class="" href="http://127.0.0.1:8021/monitoring" aria-label="Database Monitoring" title="Database Monitoring" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-monitor"/></svg><span>Database Monitoring</span></a><a class="" href="http://127.0.0.1:8021/reports" aria-label="Reports and Export" title="Reports and Export" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-report"/></svg><span>Reports & Export</span></a><span class="nav-label">WORKSHOP DATA</span><a class="" href="http://127.0.0.1:8021/commandes/standard" aria-label="Commandes standard" title="Commandes standard" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-list"/></svg><span>Commandes standard</span></a><a class="" href="http://127.0.0.1:8021/commandes/optimise" aria-label="Commandes optimisées" title="Commandes optimisées" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-bolt"/></svg><span>Commandes optimisées</span></a></nav>
+            <div class="sidebar-foot">SERVICE FREEPDB1 · ORACLE WORKSPACE</div>
+        </aside>
+        <main class="main">
+            <header class="topbar"><button type="button" id="menu-toggle" class="menu-toggle" aria-controls="site-sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg><span>Menu</span></button><span>DBA Performance Center / Diagnostic SQL</span><span class="top-pill">● Oracle workspace</span></header>
+            <div class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">ORACLE SQL DIAGNOSTICS & OPTIMIZATION MONITOR</p>
+                        <h1>Diagnostic SQL</h1>
+                        <p class="subtitle">Comparer les plans de la page ordonnée de 15 commandes.</p>
+                    </div>
+                </div>    <form class="filters card" method="get">
+        <label>Requête contrôlée<select name="query"><option value="orders">Commandes — filtres sûrs</option></select></label>
+        <button type="submit">Analyser la requête</button>
+    </form>
+     <form class="filters card" method="get">
+        <label>Jour<input type="date" name="jour" value="1900-01-01"></label>
+    <label>ID client<input type="number" min="1" name="client" value="" placeholder="Tous"></label>
+    <label>ID produit<input type="number" min="1" name="produit" value="" placeholder="Tous"></label>
+    <label>Statut<input name="statut" value="" placeholder="Tous"></label>
+            <input type="hidden" name="variante" value="standard">
+        <button type="submit">Analyser</button>
+</form>
+ 
+    <section class="card panel">
+        <h2>Variante</h2>
+        <p>
+            <a href="http://127.0.0.1:8021/diagnostic?jour=1900-01-01&amp;variante=standard">Standard</a> ·
+            <a href="http://127.0.0.1:8021/diagnostic?jour=1900-01-01&amp;variante=optimise">Optimisée</a>
+        </p>        <h2>Requête analysée</h2>
+        <pre>SELECT * FROM (SELECT q.*, ROW_NUMBER() OVER (ORDER BY date_commande DESC, id_commande DESC) rn FROM (SELECT id_commande, id_client, id_produit, date_commande, statut, montant_total FROM commandes WHERE TO_CHAR(date_commande, &#039;YYYY-MM-DD&#039;) = :jour) q) WHERE rn BETWEEN :first_row AND :last_row ORDER BY rn</pre>
+        <h2>Paramètres liés</h2>
+        <pre>{
+    &quot;jour&quot;: &quot;1900-01-01&quot;,
+    &quot;first_row&quot;: 1,
+    &quot;last_row&quot;: 15
+}</pre>
+    </section>
+
+    <section class="card panel"><h2>Measured cursor metrics</h2>
+                    <div class="metric-grid"><div><span>SQL ID</span><strong>37psaqqgptqy7</strong></div><div><span>Executions</span><strong>1</strong></div><div><span>Elapsed</span><strong>539.359 ms</strong></div><div><span>CPU</span><strong>521.975 ms</strong></div><div><span>Buffer Gets</span><strong>6779</strong></div><div><span>Disk Reads</span><strong>0</strong></div><div><span>Rows Processed</span><strong>0</strong></div></div>
+            <p class="muted">V$SQL cumulative counters for the identified cursor. The diagnostic query runs once here.</p>
+            </section>
+
+    <section class="card panel">
+        <h2>Plan estimé · EXPLAIN PLAN</h2>
+                    <pre>Plan hash value: 291347579
+ 
+-----------------------------------------------
+| Id  | Operation                 | Name      |
+-----------------------------------------------
+|   0 | SELECT STATEMENT          |           |
+|   1 |  SORT ORDER BY            |           |
+|*  2 |   VIEW                    |           |
+|*  3 |    WINDOW SORT PUSHED RANK|           |
+|*  4 |     TABLE ACCESS FULL     | COMMANDES |
+-----------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - filter(&quot;RN&quot;&gt;=1 AND &quot;RN&quot;&lt;=15)
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY &quot;DATE_COMMANDE&quot; DESC 
+              ,&quot;ID_COMMANDE&quot; DESC )&lt;=15)
+   4 - filter(TO_CHAR(INTERNAL_FUNCTION(&quot;DATE_COMMANDE&quot;),&#039;YYYY-MM-DD&#039;)=&#039;
+              1900-01-01&#039;)
+</pre>
+            </section>
+
+    <section class="card panel">
+        <h2>Plan exécuté · DBMS_XPLAN.DISPLAY_CURSOR</h2>
+        <p class="muted">Exécution avec GATHER_PLAN_STATISTICS ; statistiques Oracle du curseur SQL identifié.</p>
+                    <pre>SQL_ID  37psaqqgptqy7, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* lab_diag_e89bf2751d655d32 */ * 
+FROM (SELECT q.*, ROW_NUMBER() OVER (ORDER BY date_commande DESC, 
+id_commande DESC) rn FROM (SELECT id_commande, id_client, id_produit, 
+date_commande, statut, montant_total FROM commandes WHERE 
+TO_CHAR(date_commande, &#039;YYYY-MM-DD&#039;) = :jour) q) WHERE rn BETWEEN 
+:first_row AND :last_row ORDER BY rn
+ 
+Plan hash value: 2130189297
+ 
+-------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |           |      1 |        |      0 |00:00:00.53 |    6773 |
+|   1 |  SORT ORDER BY            |           |      1 |  10000 |      0 |00:00:00.53 |    6773 |
+|*  2 |   VIEW                    |           |      1 |  10000 |      0 |00:00:00.53 |    6773 |
+|*  3 |    WINDOW SORT PUSHED RANK|           |      1 |  10000 |      0 |00:00:00.53 |    6773 |
+|*  4 |     FILTER                |           |      1 |        |      0 |00:00:00.53 |    6773 |
+|*  5 |      TABLE ACCESS FULL    | COMMANDES |      1 |  10000 |      0 |00:00:00.53 |    6773 |
+-------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - filter((&quot;RN&quot;&gt;=TO_NUMBER(:FIRST_ROW) AND &quot;RN&quot;&lt;=TO_NUMBER(:LAST_ROW)))
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY &quot;DATE_COMMANDE&quot; DESC ,&quot;ID_COMMANDE&quot; DESC 
+              )&lt;=TO_NUMBER(:LAST_ROW))
+   4 - filter(TO_NUMBER(:LAST_ROW)&gt;=TO_NUMBER(:FIRST_ROW))
+   5 - filter(TO_CHAR(INTERNAL_FUNCTION(&quot;DATE_COMMANDE&quot;),&#039;YYYY-MM-DD&#039;)=:JOUR)
+ 
+</pre>
+            </section>
+    <section class="card panel"><h2>DBA analysis</h2><p>Oracle chose a full table scan. For broad status values this can be appropriate; compare actual rows and buffers before adding an index.</p><p class="muted">Full scans and indexes must be judged against selectivity, table size and measured reads. No index is changed by this page.</p></section>
+            </div>
+        </main>
+    </div>
+    <script>
+        const menuButton = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('site-sidebar');
+        const menuLabel = menuButton.querySelector('span');
+        function closeMenu() {
+            sidebar.classList.remove('is-open');
+            menuButton.setAttribute('aria-expanded', 'false');
+            menuButton.setAttribute('aria-label', 'Ouvrir le menu');
+            menuLabel.textContent = 'Menu';
+        }
+        menuButton.addEventListener('click', () => {
+            const open = sidebar.classList.toggle('is-open');
+            menuButton.setAttribute('aria-expanded', String(open));
+            menuButton.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+            menuLabel.textContent = open ? 'Fermer' : 'Menu';
+        });
+        sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeMenu();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 600) closeMenu();
+        });
+    </script>
+</body>
+
+</html>

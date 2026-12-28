@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Optimisation SQL · Index Oracle · DBA Performance Center</title>
+    <link rel="stylesheet" href="http://127.0.0.1:8022/lab.css">
+    <link rel="stylesheet" href="http://127.0.0.1:8022/dba-theme.css">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+    <div class="shell">
+        <aside class="sidebar" id="site-sidebar">
+            <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+                <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+                <symbol id="icon-tune" viewBox="0 0 24 24"><path d="M3 18h18M5 15l5-5 4 3 5-8"/><circle cx="19" cy="5" r="1"/></symbol>
+                <symbol id="icon-monitor" viewBox="0 0 24 24"><path d="M2 12h4l3-7 5 14 3-7h5"/></symbol>
+                <symbol id="icon-report" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6zM15 2v5h4M9 12h7M9 16h7"/></symbol>
+                <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></symbol>
+                <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 13h7l-1 9 10-12h-7z"/></symbol>
+            </svg><a class="brand" href="http://127.0.0.1:8022"><span
+                    class="brand-mark">◫</span><span>DBA <strong>PERFORMANCE CENTER</strong><small>ORACLE SQL DIAGNOSTICS & OPTIMIZATION MONITOR</small></span></a>
+            <nav id="primary-navigation" aria-label="Navigation principale"><a class=""
+                    href="http://127.0.0.1:8022" aria-label="Performance Overview" title="Performance Overview" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Performance Overview</span></a><span class="nav-label">DIAGNOSTICS & TUNING</span><a
+                    class="" href="http://127.0.0.1:8022/diagnostic" aria-label="Diagnostic SQL" title="Diagnostic SQL" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-search"/></svg>
+                    <span>SQL Diagnostics</span></a><a class="active"
+                    href="http://127.0.0.1:8022/benchmark" aria-label="SQL Optimization" title="SQL Optimization"  aria-current="page" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-tune"/></svg><span>SQL Optimization</span></a><a class="" href="http://127.0.0.1:8022/monitoring" aria-label="Database Monitoring" title="Database Monitoring" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-monitor"/></svg><span>Database Monitoring</span></a><a class="" href="http://127.0.0.1:8022/reports" aria-label="Reports and Export" title="Reports and Export" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-report"/></svg><span>Reports & Export</span></a><span class="nav-label">WORKSHOP DATA</span><a class="" href="http://127.0.0.1:8022/commandes/standard" aria-label="Commandes standard" title="Commandes standard" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-list"/></svg><span>Commandes standard</span></a><a class="" href="http://127.0.0.1:8022/commandes/optimise" aria-label="Commandes optimisées" title="Commandes optimisées" ><svg class="nav-icon" aria-hidden="true"><use href="#icon-bolt"/></svg><span>Commandes optimisées</span></a></nav>
+            <div class="sidebar-foot">SERVICE FREEPDB1 · ORACLE WORKSPACE</div>
+        </aside>
+        <main class="main">
+            <header class="topbar"><button type="button" id="menu-toggle" class="menu-toggle" aria-controls="site-sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg><span>Menu</span></button><span>DBA Performance Center / Optimisation SQL · Index Oracle</span><span class="top-pill">● Oracle workspace</span></header>
+            <div class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">ORACLE SQL DIAGNOSTICS & OPTIMIZATION MONITOR</p>
+                        <h1>Optimisation SQL · Index Oracle</h1>
+                        <p class="subtitle">Mesurez une référence, intervenez manuellement, puis comparez le même SQL.</p>
+                    </div>
+                </div>    <form class="filters card" method="get">
+                    <label>Scénario
+            <select name="scenario">
+                                    <option value="client" >A · Client</option>
+                                    <option value="produit" >B · Produit</option>
+                                    <option value="date" >C · Date</option>
+                                    <option value="statut" >D · Statut</option>
+                                    <option value="client_date" >E · Client + date</option>
+                                    <option value="produit_date" >F · Produit + date</option>
+                            </select>
+        </label>
+        <label>Phase de mesure
+            <select name="phase">
+                <option value="avant" selected>Avant index</option>
+                <option value="apres" >Après index</option>
+            </select>
+        </label>
+        <label>Jour<input type="date" name="jour" value=""></label>
+    <label>ID client<input type="number" min="1" name="client" value="99999999" placeholder="Tous"></label>
+    <label>ID produit<input type="number" min="1" name="produit" value="" placeholder="Tous"></label>
+    <label>Statut<input name="statut" value="" placeholder="Tous"></label>
+        <button type="submit">Analyser</button>
+</form>
+
+    <section class="card panel">
+        <h2>Progression de l’expérience</h2>
+        <ol class="workflow-steps">
+            <li class="active">Référence</li>
+            <li class="success">Intervention DBA manuelle</li>
+            <li class="">Vérification et mesure après index</li>
+            <li class="">Comparaison</li>
+        </ol>
+        <p>Égalité très sélective par identifiant client.</p>
+                            <p class="alert">Référence avant index indisponible. L’index candidat existait avant cette session.</p>
+                <p class="muted">Chaque mesure effectue un échauffement puis 7 exécutions identiques. La médiane est calculée sur la durée applicative. Le plan et les compteurs Oracle sont affichés séparément. Aucun DDL n’est exécuté par HTTP.</p>
+    </section>
+
+            <section class="card panel">
+            <h2>Proposition DBA</h2>
+            <p>Index candidat : IDX_CMD_CLIENT (ID_CLIENT). Les index composés dont le préfixe correspond sont aussi reconnus.</p>
+            <pre>CREATE INDEX IDX_CMD_CLIENT ON COMMANDES (ID_CLIENT);</pre>
+            <p class="muted">Vérifiez d’abord USER_INDEXES et USER_IND_COLUMNS. Exécutez ce DDL manuellement dans SQL Developer uniquement si l’index est absent et après décision DBA. Un index existant ne sera jamais supprimé.</p>
+        </section>
+    
+    <section class="card panel">
+        <h2>Actions guidées</h2>
+        <div class="workflow-actions">
+            <a class="action" href="http://127.0.0.1:8022/benchmark?scenario=client&amp;client=99999999&amp;action=analyze">Analyser la requête</a>
+            <a class="action" href="http://127.0.0.1:8022/benchmark?scenario=client&amp;client=99999999&amp;action=reference">Mesurer la référence</a>
+            <a class="action" href="http://127.0.0.1:8022/benchmark?scenario=client&amp;client=99999999&amp;action=verify">Vérifier l’index</a>
+            <a class="action" href="http://127.0.0.1:8022/benchmark?scenario=client&amp;client=99999999&amp;action=after">Mesurer après index</a>
+            <a class="action secondary-action" href="http://127.0.0.1:8022/benchmark?scenario=client&amp;client=99999999&amp;action=restart">Recommencer sans modifier Oracle</a>
+        </div>
+    </section>
+
+    
+    
+    <section class="card panel">
+        <h2>Index COMMANDES observés dans Oracle</h2>
+                    <div class="table-wrap"><table><thead><tr><th>Index</th><th>Type</th><th>Statut</th><th>Position</th><th>Colonne</th></tr></thead><tbody>
+                                    <tr><td>IDX_CMD_ID_CLIENT</td><td>NORMAL</td><td>VALID</td><td>1</td><td>ID_CLIENT</td></tr>
+                                    <tr><td>PK_COMMANDES</td><td>NORMAL</td><td>VALID</td><td>1</td><td>ID_COMMANDE</td></tr>
+                            </tbody></table></div>
+            </section>
+            </div>
+        </main>
+    </div>
+    <script>
+        const menuButton = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('site-sidebar');
+        const menuLabel = menuButton.querySelector('span');
+        function closeMenu() {
+            sidebar.classList.remove('is-open');
+            menuButton.setAttribute('aria-expanded', 'false');
+            menuButton.setAttribute('aria-label', 'Ouvrir le menu');
+            menuLabel.textContent = 'Menu';
+        }
+        menuButton.addEventListener('click', () => {
+            const open = sidebar.classList.toggle('is-open');
+            menuButton.setAttribute('aria-expanded', String(open));
+            menuButton.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+            menuLabel.textContent = open ? 'Fermer' : 'Menu';
+        });
+        sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeMenu();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 600) closeMenu();
+        });
+    </script>
+</body>
+
+</html>

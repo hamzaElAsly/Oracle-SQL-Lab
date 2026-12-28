@@ -1,72 +1,86 @@
 @extends('layout')
 @section('title', 'Optimisation SQL · Index Oracle')
-@section('subtitle', 'Scénarios COMMANDES mesurés avant et après une intervention DBA manuelle.')
+@section('subtitle', 'Mesurez une référence, intervenez manuellement, puis comparez le même SQL.')
 @section('content')
     @include('partials.filters')
-    <section class="card panel"><h2>Workflow contrôlé</h2><p><strong>A.</strong> Mesurer la référence sans index candidat. <strong>B.</strong> Exécuter manuellement le script proposé dans SQL Developer. <strong>C.</strong> Vérifier l’index puis reprendre les mêmes valeurs. <strong>D.</strong> Comparer la médiane, les lectures, le plan et l’égalité des résultats.</p><p class="alert">Aucun bouton HTTP n’exécute de DDL. Si l’index existe déjà sans référence enregistrée, le résultat indiquera « Référence avant index indisponible ».</p></section>
+
     <section class="card panel">
-        <h2>Scénario et phase</h2>
-        <p>Le scénario <strong>{{ $scenarios[$scenario][0] }}</strong> utilise :
-            {{ implode(', ', $scenarios[$scenario][1]) }}. Les autres champs du formulaire sont ignorés pour cette mesure.</p>
-        <p class="muted">Phase déclarée : <strong>{{ $phase === 'avant' ? 'avant index' : 'après index' }}</strong>.
-            Ce choix étiquette la mesure ; il ne crée aucun index. Exécutez les deux phases séparément et conservez leurs résultats.</p>
+        <h2>Progression de l’expérience</h2>
+        <ol class="workflow-steps">
+            <li class="{{ $reference ? 'success' : 'active' }}">Référence</li>
+            <li class="{{ ($indexState['state'] ?? '') === 'present' ? 'success' : '' }}">Intervention DBA manuelle</li>
+            <li class="{{ $comparison ? 'success' : '' }}">Vérification et mesure après index</li>
+            <li class="{{ $comparison && $comparison['equal'] ? 'success' : '' }}">Comparaison</li>
+        </ol>
+        <p>{{ $scenario['description'] }}</p>
+        @if($error)<p class="alert" role="alert">{{ $error }}</p>@endif
+        @if(($indexState['state'] ?? '') === 'present' && !$reference)
+            <p class="alert">Référence avant index indisponible. L’index candidat existait avant cette session.</p>
+        @elseif(($indexState['state'] ?? '') === 'present')
+            <p class="success">Index candidat présent et valide : {{ implode(', ', array_column($indexState['matching'], 'name')) }}</p>
+        @elseif(($indexState['state'] ?? '') === 'absent')
+            <p class="alert">Index candidat absent. Vous pouvez mesurer la référence avant intervention.</p>
+        @else
+            <p class="muted">Aucun index simple STATUT recommandé sans preuve de sélectivité.</p>
+        @endif
+        <p class="muted">Chaque mesure effectue un échauffement puis 7 exécutions identiques. La médiane est calculée sur la durée applicative. Le plan et les compteurs Oracle sont affichés séparément. Aucun DDL n’est exécuté par HTTP.</p>
     </section>
 
-    @if ($error)
-        <p class="alert" role="alert">{{ $error }}</p>
+    @if($scenario['candidate'])
+        <section class="card panel">
+            <h2>Proposition DBA</h2>
+            <p>Index candidat : {{ $scenario['candidate']['name'] }} ({{ implode(', ', $scenario['candidate']['columns']) }}). Les index composés dont le préfixe correspond sont aussi reconnus.</p>
+            <pre>CREATE INDEX {{ $scenario['candidate']['name'] }} ON COMMANDES ({{ implode(', ', $scenario['candidate']['columns']) }});</pre>
+            <p class="muted">Vérifiez d’abord USER_INDEXES et USER_IND_COLUMNS. Exécutez ce DDL manuellement dans SQL Developer uniquement si l’index est absent et après décision DBA. Un index existant ne sera jamais supprimé.</p>
+        </section>
     @endif
 
-    @if ($result)
-        <div class="grid-two"><section class="card panel"><h2>Query before optimization</h2><pre>{{ $result['sql'][0] }}</pre></section><section class="card panel"><h2>Query after optimization</h2><pre>{{ $result['sql'][1] }}</pre></section></div>
-        <div class="stats three">
-            <div class="card stat"><span>STANDARD · MÉDIANE</span><strong>{{ $result['standard'] }} ms</strong></div>
-            <div class="card stat"><span>OPTIMISÉ · MÉDIANE</span><strong>{{ $result['optimise'] }} ms</strong></div>
-            <div class="card stat"><span>GAIN MESURÉ</span><strong>{{ $result['gain'] === null ? '—' : $result['gain'].' %' }}</strong></div>
+    <section class="card panel">
+        <h2>Actions guidées</h2>
+        <div class="workflow-actions">
+            <a class="action" href="{{ route('benchmark', array_merge(request()->query(), ['action'=>'analyze'])) }}">Analyser la requête</a>
+            <a class="action" href="{{ route('benchmark', array_merge(request()->query(), ['action'=>'reference'])) }}">Mesurer la référence</a>
+            <a class="action" href="{{ route('benchmark', array_merge(request()->query(), ['action'=>'verify'])) }}">Vérifier l’index</a>
+            <a class="action" href="{{ route('benchmark', array_merge(request()->query(), ['action'=>'after'])) }}">Mesurer après index</a>
+            <a class="action secondary-action" href="{{ route('benchmark', array_merge(request()->query(), ['action'=>'restart'])) }}">Recommencer sans modifier Oracle</a>
         </div>
-        <section class="card panel">
-            <h2>Égalité des résultats</h2>
-            <p class="{{ $result['equal'] ? 'success' : 'alert' }}">
-                {{ $result['equal'] ? 'Ensembles complets et ordre des 15 lignes identiques' : 'Résultats différents : comparaison invalide' }}
-                · {{ number_format($result['count'], 0, ',', ' ') }} lignes
-            </p>
-            <p>Filtres actifs : <code>{{ json_encode($result['activeFilters'], JSON_UNESCAPED_UNICODE) }}</code></p>
-            <h2>Mesures applicatives individuelles</h2>
-            <p>Standard : {{ implode(' · ', $result['runs'][0]) }} ms</p>
-            <p>Optimisé : {{ implode(' · ', $result['runs'][1]) }} ms</p>
-            <p class="muted">Durée de la requête paginée et ordonnée, hors comptage, comparaison et lecture du plan.
-                Un gain négatif indique une régression. Sans filtre de jour, les deux variantes utilisent le même SQL.</p>
-        </section>
+    </section>
 
-        <section class="card panel"><h2>Before / after performance metrics</h2><p class="muted">Time is the median of three measured page executions per variant. Oracle counters cover four cursor executions per variant, including warmup.</p>
-            <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>
-                <tr><td>Elapsed page time</td><td>{{ $result['standard'] }} ms</td><td>{{ $result['optimise'] }} ms</td><td>{{ $result['gain'] === null ? 'N/A' : $result['gain'].' %' }}</td></tr>
-                @foreach(['cpu_ms' => 'Oracle CPU time (total ms)', 'buffer_gets' => 'Buffer Gets (total)', 'disk_reads' => 'Physical reads (total)', 'rows_processed' => 'Rows processed (total)'] as $field => $label)
-                    @php $before = $result['oracleStats'][0][$field] ?? null; $after = $result['oracleStats'][1][$field] ?? null; @endphp
-                    <tr><td>{{ $label }}</td><td>{{ $before ?? 'N/A' }}</td><td>{{ $after ?? 'N/A' }}</td><td>{{ $before && $after !== null ? round((($before - $after) / $before) * 100, 1).' %' : 'N/A' }}</td></tr>
+    @if($reference)
+        <section class="card panel">
+            <h2>Référence enregistrée · {{ $reference['measured_at'] ?? 'session actuelle' }}</h2>
+            <p>{{ $reference['median_ms'] }} ms médiane · {{ $reference['count'] }} lignes au total · {{ count($reference['ids']) }} lignes comparées dans la même page</p>
+            @if($reference['oracle'])<p>SQL ID {{ $reference['oracle']['sql_id'] }} · Buffer Gets {{ $reference['oracle']['buffer_gets'] }} · A-Rows {{ $reference['oracle']['rows_processed'] }}</p>@else<p class="muted">N/A · privilèges V$SQL ou DBMS_XPLAN insuffisants</p>@endif
+            <details><summary>Plan réellement exécuté avant intervention</summary><pre>{{ implode("\n", $reference['plan']) ?: 'N/A — plan runtime indisponible' }}</pre></details>
+        </section>
+    @endif
+
+    @if($comparison)
+        <section class="card panel">
+            <h2>Comparaison avant / après</h2>
+            <p class="{{ $comparison['equal'] ? 'success' : 'alert' }}">{{ $comparison['equal'] ? 'Résultats identiques : nombre total et ordre des lignes paginées vérifiés.' : 'Résultats différents : mesure non comparable.' }}</p>
+            <div class="table-wrap"><table><thead><tr><th>Mesure</th><th>Référence</th><th>Après index</th></tr></thead><tbody>
+                <tr><td>Temps médian applicatif (ms)</td><td>{{ $comparison['before']['median_ms'] }}</td><td>{{ $comparison['after']['median_ms'] }}</td></tr>
+                <tr><td>Buffer Gets (7 exécutions + échauffement)</td><td>{{ $comparison['before']['oracle']['buffer_gets'] ?? 'N/A' }}</td><td>{{ $comparison['after']['oracle']['buffer_gets'] ?? 'N/A' }}</td></tr>
+                <tr><td>CPU Oracle (ms cumulé)</td><td>{{ $comparison['before']['oracle']['cpu_ms'] ?? 'N/A' }}</td><td>{{ $comparison['after']['oracle']['cpu_ms'] ?? 'N/A' }}</td></tr>
+                <tr><td>Gain mesuré</td><td colspan="2">{{ $comparison['gain'] === null ? 'N/A · temps de référence trop proche de zéro' : $comparison['gain'].' %' }}</td></tr>
+            </tbody></table></div>
+            <p>{{ !$comparison['equal'] ? 'Conclusion suspendue : les résultats ne sont pas égaux.' : ($comparison['gain'] > 0 ? 'Amélioration mesurée pour cette expérience.' : ($comparison['gain'] < 0 ? 'Régression mesurée pour cette expérience.' : 'Aucun gain mesuré.')) }}</p>
+            <details><summary>Plan réel avant index</summary><pre>{{ implode("\n", $comparison['before']['plan']) }}</pre></details>
+            <details><summary>Plan réel après index</summary><pre>{{ implode("\n", $comparison['after']['plan']) }}</pre></details>
+        </section>
+    @endif
+
+    <section class="card panel">
+        <h2>Index COMMANDES observés dans Oracle</h2>
+        @if(!empty($indexState['catalog']))
+            <div class="table-wrap"><table><thead><tr><th>Index</th><th>Type</th><th>Statut</th><th>Position</th><th>Colonne</th></tr></thead><tbody>
+                @foreach($indexState['catalog'] as $index)
+                    <tr><td>{{ $index->index_name }}</td><td>{{ $index->index_type }}</td><td>{{ $index->status }}</td><td>{{ $index->column_position ?? '—' }}</td><td>{{ $index->column_name ?? '—' }}</td></tr>
                 @endforeach
             </tbody></table></div>
-            <p class="muted">Positive change means reduction; negative means regression. Counters are N/A when cursor access is denied. Equal results are required before this comparison is saved.</p>
-        </section>
-
-        @foreach ([0 => 'Standard', 1 => 'Optimisé'] as $variant => $label)
-            <section class="card panel">
-                <h2>Plan exécuté · {{ $label }}</h2>
-                @if ($result['planErrors'][$variant])
-                    <p class="alert" role="alert">{{ $result['planErrors'][$variant] }}</p>
-                @else
-                    <p>Buffer Gets : <strong>{{ number_format($result['bufferGets'][$variant]['total'], 0, ',', ' ') }}</strong>
-                        sur {{ $result['bufferGets'][$variant]['executions'] }} exécutions du curseur
-                        (échauffement inclus).</p>
-                    <pre>@foreach ($result['plans'][$variant] as $line){{ $line->line }}
-@endforeach</pre>
-                    <p class="muted">TABLE ACCESS FULL lit la table ; INDEX RANGE SCAN utilise un index.
-                        A-Rows et Buffers proviennent du curseur réellement exécuté via DBMS_XPLAN.DISPLAY_CURSOR.</p>
-                @endif
-            </section>
-        @endforeach
-        <section class="card panel"><h2>DBA conclusion</h2><p>{{ !$result['equal'] ? 'Results differ; this comparison is invalid.' : ($result['gain'] !== null && $result['gain'] > 0 ? 'The optimized query was faster in this measured run. Compare access methods and reads above before attributing the cause.' : 'The optimized query did not improve elapsed time in this measured run.') }}</p><p class="muted">Caching, load and cursor state can change measured time. Index creation is a separate DBA action; both variants see the same indexes.</p></section>
-    @elseif (!$error)
-        <section class="card panel empty">Choisissez un scénario, renseignez ses filtres et lancez le benchmark.</section>
-    @endif
-    <section class="card panel"><h2>Optimization history</h2><p class="muted">Last ten verified comparisons in this browser session.</p>@forelse($history as $entry)<div class="status-row"><span>{{ $entry['date'] }} · {{ $entry['scenario'] }} · {{ $entry['phase'] }}</span><strong>{{ $entry['gain'] === null ? 'N/A' : $entry['gain'].' %' }}</strong></div>@empty<p class="empty">No verified comparisons yet.</p>@endforelse</section>
+        @else
+            <p class="empty">N/A — aucun index lisible ou aucun index trouvé.</p>
+        @endif
+    </section>
 @endsection
