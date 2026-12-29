@@ -46,6 +46,16 @@
         </div>
     </section>
 
+    @if(($result['verification'] ?? false))
+        @if(!$scenario['candidate'])
+            <p>Aucun index candidat défini pour ce scénario.</p>
+        @elseif(($indexState['state'] ?? null) === 'present')
+            <p>Index candidat présent et valide.</p>
+        @else
+            <p>Index candidat absent ou non valide.</p>
+        @endif
+    @endif
+
     @if($reference)
         <section class="card panel">
             <h2>Référence enregistrée · {{ $reference['measured_at'] ?? 'session actuelle' }}</h2>

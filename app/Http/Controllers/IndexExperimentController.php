@@ -41,6 +41,17 @@ class IndexExperimentController extends Controller
             } catch(Throwable $e){report($e);$error='Mesure Oracle impossible. Vérifiez la connexion, les colonnes et les privilèges V_$SQL / DBMS_XPLAN.';}
         }
         $saved=$request->session()->get($sessionKey); $reference=$saved['reference']??null; $comparison=$saved['comparison']??null;
-        return view('benchmark',compact('scenarios','scenario','key','filters','missing','indexState','saved','reference','comparison','error','action'));
+        return view('benchmark',compact('scenarios',
+    'scenario',
+    'key',
+    'filters',
+    'missing',
+    'indexState',
+    'saved',
+    'reference',
+    'comparison',
+    'error',
+    'action',
+    'result'));
     }
 }
